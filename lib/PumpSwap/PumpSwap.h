@@ -73,7 +73,7 @@ namespace MadMax
         std::vector<int> indexes;
         std::vector<bool> physicalValues;
         std::vector<bool> memFaults;
-        bool memReevaluation;
+        bool memReevaluation = false;
 
         // Variables for exposing unique_ptr outside
         // Pre-allocated to avoid heap fragmentation on each Evaluate() call

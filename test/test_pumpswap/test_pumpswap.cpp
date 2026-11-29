@@ -1,8 +1,12 @@
 #include <array>
 #include <cstdint>
-#include <cstring>
 #include <vector>
 
+// unity_config.h is optional. Do not require it unless the project explicitly
+// supplies a build configuration for Unity.
+#ifdef UNITY_INCLUDE_CONFIG_H
+#undef UNITY_INCLUDE_CONFIG_H
+#endif
 #include <unity.h>
 #include "ExecutionEnv.h"
 #include "PumpSwap.h"
@@ -131,6 +135,71 @@ void test_increasing_demand_from_two_pumps_to_three_starts_another_pump()
     TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
     TEST_ASSERT_TRUE(result.PumpsStatus[2]->output);
     TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+}
+
+// Verifies that a shorter logical demand list only controls the ranks it
+// contains and leaves all remaining physical outputs off.
+// Test valid
+void test_short_logical_list_maps_only_provided_ranks()
+{
+    FakeClock clock;
+    auto persisted = makePersistency({0, 10, 20, 30});
+    PumpSwap swap(&clock, 4, 10000, persisted);
+    Inputs inputs;
+
+    const auto result = evaluate(swap, inputs, {false, true});
+
+    TEST_ASSERT_EQUAL_UINT8(1, result.RequestedPumps);
+    TEST_ASSERT_EQUAL_UINT8(1, result.RunningPumps);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+}
+
+// Verifies that logical values beyond the configured pump count are not
+// mapped to a physical pump. The extra value is false so requested demand
+// remains the count of valid active requests.
+// Test valid
+void test_oversized_logical_list_does_not_map_past_pump_count()
+{
+    FakeClock clock;
+    auto persisted = makePersistency({0, 10});
+    PumpSwap swap(&clock, 2, 10000, persisted);
+    Inputs inputs;
+
+    const auto result = evaluate(swap, inputs, {true, false, false});
+
+    TEST_ASSERT_EQUAL_UINT8(1, result.RequestedPumps);
+    TEST_ASSERT_EQUAL_UINT8(2, result.AvailablePumps);
+    TEST_ASSERT_EQUAL_UINT8(1, result.RunningPumps);
+    TEST_ASSERT_EQUAL_UINT32(2, result.PumpsStatus.size());
+    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
+}
+
+// Verifies that changing the logical request to no active slots stops every
+// pump that was previously commanded.
+// Test valid
+void test_reducing_demand_to_zero_stops_all_pumps()
+{
+    FakeClock clock;
+    auto persisted = makePersistency({0, 10, 20, 30});
+    PumpSwap swap(&clock, 4, 10000, persisted);
+    Inputs inputs;
+
+    auto result = evaluate(swap, inputs, {true, true, false, false});
+    TEST_ASSERT_EQUAL_UINT8(2, result.RunningPumps);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+
+    result = evaluate(swap, inputs, {false, false, false, false});
+    TEST_ASSERT_EQUAL_UINT8(0, result.RequestedPumps);
+    TEST_ASSERT_EQUAL_UINT8(0, result.RunningPumps);
+    for (uint8_t i = 0; i < result.TotalPumps; ++i)
+        TEST_ASSERT_FALSE(result.PumpsStatus[i]->output);
 }
 
 // Verifies that an active pump entering an external fault is switched off,
@@ -307,8 +376,26 @@ void test_capacity_state_insufficient_and_critical()
     TEST_ASSERT_EQUAL_INT(static_cast<int>(enumCapacityState::Critical), static_cast<int>(critical.CapacityState));
 }
 
+// Verifies that the capacity is reported as degraded when one pump is
+// unavailable but the active request is still served.
+void test_capacity_state_degraded_when_demand_is_met()
+{
+    FakeClock clock;
+    auto persisted = makePersistency({0, 10, 20, 30});
+    PumpSwap swap(&clock, 4, 10000, persisted);
+    Inputs inputs;
+    inputs.fault[3] = true;
+
+    const auto result = evaluate(swap, inputs, {true, false, false, false});
+
+    TEST_ASSERT_EQUAL_UINT8(1, result.RequestedPumps);
+    TEST_ASSERT_EQUAL_UINT8(3, result.AvailablePumps);
+    TEST_ASSERT_EQUAL_UINT8(1, result.RunningPumps);
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(enumCapacityState::Degraded), static_cast<int>(result.CapacityState));
+}
+
 // Verifies that valid serialized pump data can be loaded and read back
-// unchanged, and that a payload with an invalid size does not overwrite it.
+// unchanged, and that payloads with invalid sizes do not overwrite it.
 void test_persistence_round_trip_and_invalid_size_is_ignored()
 {
     FakeClock clock;
@@ -333,6 +420,13 @@ void test_persistence_round_trip_and_invalid_size_is_ignored()
     assertBytesEqual(validReplacement, roundTrip);
 
     replacement.pop_back();
+    swap.SetDataFromBytes(replacement);
+    roundTrip.clear();
+    swap.GetBytesFromData(roundTrip);
+    assertBytesEqual(validReplacement, roundTrip);
+
+    replacement = validReplacement;
+    replacement.push_back(0xAA);
     swap.SetDataFromBytes(replacement);
     roundTrip.clear();
     swap.GetBytesFromData(roundTrip);
