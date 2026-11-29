@@ -253,6 +253,8 @@ namespace MadMax
             {
                 bool synDef = statuses[j]->fault || statuses[j]->feedbackFault;
 
+
+                // minimalRT is uint64_t max at start, we can keep tracking of runtime data under this max that is enough to keep pump runtime
                 if (!synDef && !selectedIndex[j] && this->statuses[j]->runTimeValue < minimalRT)
                 {
                     nextCandidate = j;

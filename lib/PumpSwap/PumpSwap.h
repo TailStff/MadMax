@@ -1,6 +1,8 @@
 #ifndef MADMAXPUMPSWAP_H
 #define MADMAXPUMPSWAP_H
 
+#pragma once
+
 #include <vector>
 #include <array>
 
