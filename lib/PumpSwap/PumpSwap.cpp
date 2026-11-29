@@ -273,18 +273,18 @@ namespace MadMax
     void PumpSwap::retreivePhysicalValues(std::initializer_list<bool> logicalValues)
     {
         // Reset all internal physical values
-        for (uint8_t i = 0; i < count; i++)
-            physicalValues[i] = false;
+        std::fill(physicalValues.begin(), physicalValues.end(), false);
 
-        int i = 0;
+        auto it = indexes.cbegin();
         for (const auto value : logicalValues)
         {
             // If -1 value is find, no need to go further
-            if (indexes[i] == -1)
+            if (it == indexes.cend() || *it == -1)
                 break;
 
             // Set the value
-            physicalValues[indexes[i++]] = value;
+            physicalValues[*it] = value;
+            ++it;
         }
     }
 
