@@ -27,9 +27,13 @@ namespace MadMax
     // Enums value that indicate actual state of the system
     enum class enumCapacityState : uint8_t
     {
+        // Optimal state, all pumps are available
         Optimal = 0U,
+        // Degraded state, some pumps are unavailable but enough to cover requested pumps
         Degraded = 1U,
+        // Insufficient state, some pumps are unavailable and not enough to cover requested pumps
         Insufficient = 2U,
+        // Critical state, all pumps are unavailable
         Critical = 3U
     };
 

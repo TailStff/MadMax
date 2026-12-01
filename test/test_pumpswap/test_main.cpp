@@ -1,6 +1,8 @@
 #include <unity.h>
 
 void test_initial_priority_uses_lowest_runtime();
+void test_runtime_increments_only_while_feedback_is_active();
+void test_start_count_increments_once_per_feedback_activation();
 void test_reducing_demand_from_two_pumps_to_one_stops_the_excess_pump();
 void test_increasing_demand_from_two_pumps_to_three_starts_another_pump();
 void test_short_logical_list_maps_only_provided_ranks();
@@ -19,6 +21,8 @@ int main()
 {
     UNITY_BEGIN();
     RUN_TEST(test_initial_priority_uses_lowest_runtime);
+    RUN_TEST(test_runtime_increments_only_while_feedback_is_active);
+    RUN_TEST(test_start_count_increments_once_per_feedback_activation);
     RUN_TEST(test_reducing_demand_from_two_pumps_to_one_stops_the_excess_pump);
     RUN_TEST(test_increasing_demand_from_two_pumps_to_three_starts_another_pump);
     RUN_TEST(test_short_logical_list_maps_only_provided_ranks);

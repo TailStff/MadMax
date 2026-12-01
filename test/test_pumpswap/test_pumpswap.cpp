@@ -85,6 +85,65 @@ void test_initial_priority_uses_lowest_runtime()
     TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
+// Verifies that runtime advances by one configured cycle for each evaluation
+// with active feedback, and remains unchanged while feedback is inactive.
+void test_runtime_increments_only_while_feedback_is_active()
+{
+    FakeClock clock;
+    auto persisted = makePersistency({500, 1000, 1500, 2000});
+    PumpSwap swap(&clock, 4, 10000, persisted);
+    Inputs inputs;
+
+    auto result = evaluate(swap, inputs, {false, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(500, result.PumpsStatus[0].runTimeValue);
+
+    clock.AdvanceOneCycle();
+    inputs.feedback[0] = true;
+    result = evaluate(swap, inputs, {true, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(600, result.PumpsStatus[0].runTimeValue);
+
+    clock.AdvanceOneCycle();
+    result = evaluate(swap, inputs, {true, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(700, result.PumpsStatus[0].runTimeValue);
+
+    clock.AdvanceOneCycle();
+    inputs.feedback[0] = false;
+    result = evaluate(swap, inputs, {false, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(700, result.PumpsStatus[0].runTimeValue);
+}
+
+// Verifies that start count advances once on each feedback rising edge, not
+// on every evaluation while feedback remains active.
+void test_start_count_increments_once_per_feedback_activation()
+{
+    FakeClock clock;
+    auto persisted = makePersistency({0, 1000, 1500, 2000}, {7, 1, 2, 3});
+    PumpSwap swap(&clock, 4, 10000, persisted);
+    Inputs inputs;
+
+    auto result = evaluate(swap, inputs, {false, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(7, result.PumpsStatus[0].startCountValue);
+
+    clock.AdvanceOneCycle();
+    inputs.feedback[0] = true;
+    result = evaluate(swap, inputs, {true, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(8, result.PumpsStatus[0].startCountValue);
+
+    clock.AdvanceOneCycle();
+    result = evaluate(swap, inputs, {true, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(8, result.PumpsStatus[0].startCountValue);
+
+    clock.AdvanceOneCycle();
+    inputs.feedback[0] = false;
+    result = evaluate(swap, inputs, {false, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(8, result.PumpsStatus[0].startCountValue);
+
+    clock.AdvanceOneCycle();
+    inputs.feedback[0] = true;
+    result = evaluate(swap, inputs, {true, false, false, false});
+    TEST_ASSERT_EQUAL_UINT64(9, result.PumpsStatus[0].startCountValue);
+}
+
 // Verifies that reducing the requested demand from two logical slots to one
 // turns off the pump assigned to the slot that is no longer requested.
 // Test valid
@@ -435,6 +494,7 @@ void test_persistence_round_trip_and_invalid_size_is_ignored()
 
 // Verifies that resetting runtimes and start counts is immediately reflected
 // in the serialized persistence snapshot without requiring another Evaluate().
+// Test valid
 void test_reset_is_immediately_visible_in_persisted_snapshot()
 {
     FakeClock clock;
