@@ -24,7 +24,6 @@ namespace MadMax
         // we initialize our objects necessary to expose object to outside
         // Pre-allocated to avoid heap fragmentation on each Evaluate() call
         rawInputs.reserve(count);
-        rawStatuses.reserve(count);
 
         selectedIndex.resize(count);
 
@@ -135,9 +134,14 @@ namespace MadMax
         // Reset external ack flag
         externalAcknowledgeBit = false;
 
-        rawStatuses.clear();
-        for (auto &ptr : statuses)
-            rawStatuses.push_back(ptr.get());
+        std::vector<DigitalEquipmentStatus> statusesCopy;
+
+        statusesCopy.reserve(statuses.size());
+
+        for (const auto &status : statuses)
+        {
+            statusesCopy.push_back(*status);
+        }
 
         // Set pumpSwapResult return value
         pumpSwapResult.AvailablePumps = availablePumps;
@@ -145,7 +149,7 @@ namespace MadMax
         pumpSwapResult.RunningPumps = healthyAssignedPumps;
         pumpSwapResult.CapacityState = capacityState;
         pumpSwapResult.TotalPumps = count;
-        pumpSwapResult.PumpsStatus = rawStatuses;
+        pumpSwapResult.PumpsStatus = statusesCopy;
 
         return pumpSwapResult;
     }
@@ -252,7 +256,6 @@ namespace MadMax
             for (uint8_t j = 0; j < count; j++)
             {
                 bool synDef = statuses[j]->fault || statuses[j]->feedbackFault;
-
 
                 // minimalRT is uint64_t max at start, we can keep tracking of runtime data under this max that is enough to keep pump runtime
                 if (!synDef && !selectedIndex[j] && this->statuses[j]->runTimeValue < minimalRT)

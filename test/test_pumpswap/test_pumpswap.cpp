@@ -79,10 +79,10 @@ void test_initial_priority_uses_lowest_runtime()
     TEST_ASSERT_EQUAL_UINT8(4, result.AvailablePumps);
     TEST_ASSERT_EQUAL_UINT8(1, result.RunningPumps);
     TEST_ASSERT_EQUAL_INT(static_cast<int>(enumCapacityState::Optimal), static_cast<int>(result.CapacityState));
-    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
 // Verifies that reducing the requested demand from two logical slots to one
@@ -98,17 +98,17 @@ void test_reducing_demand_from_two_pumps_to_one_stops_the_excess_pump()
     auto result = evaluate(swap, inputs, {true, false, true, false});
     TEST_ASSERT_EQUAL_UINT8(2, result.RequestedPumps);
     TEST_ASSERT_EQUAL_UINT8(2, result.RunningPumps);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[2]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[2].output);
 
     result = evaluate(swap, inputs, {false, false, true, false});
     TEST_ASSERT_EQUAL_UINT8(1, result.RequestedPumps);
     TEST_ASSERT_EQUAL_UINT8(1, result.RunningPumps);
-    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
 // Verifies that increasing the requested demand from two logical slots to
@@ -124,17 +124,17 @@ void test_increasing_demand_from_two_pumps_to_three_starts_another_pump()
     auto result = evaluate(swap, inputs, {true, false, true, false});
     TEST_ASSERT_EQUAL_UINT8(2, result.RequestedPumps);
     TEST_ASSERT_EQUAL_UINT8(2, result.RunningPumps);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[2]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[2].output);
 
     result = evaluate(swap, inputs, {true, true, true, false});
     TEST_ASSERT_EQUAL_UINT8(3, result.RequestedPumps);
     TEST_ASSERT_EQUAL_UINT8(3, result.RunningPumps);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
 // Verifies that a shorter logical demand list only controls the ranks it
@@ -151,10 +151,10 @@ void test_short_logical_list_maps_only_provided_ranks()
 
     TEST_ASSERT_EQUAL_UINT8(1, result.RequestedPumps);
     TEST_ASSERT_EQUAL_UINT8(1, result.RunningPumps);
-    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
 // Verifies that logical values beyond the configured pump count are not
@@ -174,8 +174,8 @@ void test_oversized_logical_list_does_not_map_past_pump_count()
     TEST_ASSERT_EQUAL_UINT8(2, result.AvailablePumps);
     TEST_ASSERT_EQUAL_UINT8(1, result.RunningPumps);
     TEST_ASSERT_EQUAL_UINT32(2, result.PumpsStatus.size());
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
 }
 
 // Verifies that changing the logical request to no active slots stops every
@@ -190,16 +190,16 @@ void test_reducing_demand_to_zero_stops_all_pumps()
 
     auto result = evaluate(swap, inputs, {true, true, false, false});
     TEST_ASSERT_EQUAL_UINT8(2, result.RunningPumps);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 
     result = evaluate(swap, inputs, {false, false, false, false});
     TEST_ASSERT_EQUAL_UINT8(0, result.RequestedPumps);
     TEST_ASSERT_EQUAL_UINT8(0, result.RunningPumps);
     for (uint8_t i = 0; i < result.TotalPumps; ++i)
-        TEST_ASSERT_FALSE(result.PumpsStatus[i]->output);
+        TEST_ASSERT_FALSE(result.PumpsStatus[i].output);
 }
 
 // Verifies that an active pump entering an external fault is switched off,
@@ -215,25 +215,25 @@ void test_active_fault_drops_output_then_uses_replacement()
     inputs.feedback[1] = true;
 
     auto result = evaluate(swap, inputs, {true, true, false, false});
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 
     inputs.fault[0] = true;
     clock.AdvanceOneCycle();
     result = evaluate(swap, inputs, {true, true, false, false});
-    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
     TEST_ASSERT_EQUAL_UINT8(3, result.AvailablePumps);
 
     clock.AdvanceOneCycle();
     result = evaluate(swap, inputs, {true, true, false, false});
-    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[2]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[2].output);
     TEST_ASSERT_EQUAL_UINT8(2, result.RunningPumps);
 }
 
@@ -250,17 +250,17 @@ void test_idle_pump_recovery_does_not_displace_running_pump()
     inputs.fault[3] = true;
 
     auto result = evaluate(swap, inputs, {true, false, false, false});
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
     TEST_ASSERT_EQUAL_UINT8(3, result.AvailablePumps);
 
     for (int i = 0; i < 3; ++i)
     {
         clock.AdvanceOneCycle();
         result = evaluate(swap, inputs, {true, false, false, false});
-        TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-        TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-        TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-        TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+        TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+        TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+        TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+        TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
     }
 
     inputs.fault[3] = false;
@@ -268,17 +268,17 @@ void test_idle_pump_recovery_does_not_displace_running_pump()
     clock.AdvanceOneCycle();
     result = evaluate(swap, inputs, {true, false, false, false});
     TEST_ASSERT_EQUAL_UINT8(4, result.AvailablePumps);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 
     clock.AdvanceOneCycle();
     result = evaluate(swap, inputs, {true, false, false, false});
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
 // Verifies that a demand for the fourth logical rank is not reassigned to
@@ -304,10 +304,10 @@ void test_faulted_fourth_rank_does_not_serve_fourth_logical_demand()
     result = evaluate(swap, inputs, {false, false, false, true});
 
     TEST_ASSERT_EQUAL_UINT8(0, result.RunningPumps);
-    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
 // Verifies that an explicit reevaluation updates pump priorities from runtime
@@ -323,29 +323,29 @@ void test_manual_reevaluation_reorders_by_runtime()
     inputs.feedback[0] = true;
 
     auto result = evaluate(swap, inputs, {true, false, false, false}, false);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
 
     clock.AdvanceOneCycle();
     result = evaluate(swap, inputs, {true, false, false, false}, false);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 
     clock.AdvanceOneCycle();
     result = evaluate(swap, inputs, {true, false, false, false}, true);
-    TEST_ASSERT_TRUE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[0].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 
     // The second pump must be running because of it's lowest running time at the reevaluation
     clock.AdvanceOneCycle();
     result = evaluate(swap, inputs, {true, false, false, false}, false);
-    TEST_ASSERT_FALSE(result.PumpsStatus[0]->output);
-    TEST_ASSERT_TRUE(result.PumpsStatus[1]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[2]->output);
-    TEST_ASSERT_FALSE(result.PumpsStatus[3]->output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[0].output);
+    TEST_ASSERT_TRUE(result.PumpsStatus[1].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[2].output);
+    TEST_ASSERT_FALSE(result.PumpsStatus[3].output);
 }
 
 // Verifies both capacity shortfall states: insufficient capacity when some

@@ -351,10 +351,10 @@ void MyApp::Loop()
          (this->mmVariables->Get<uint8_t>("pumps_nbr")->GetValue() > 3)},
         false, this->digitalInputs->Get(0) || this->mmVariables->Get<bool>("Acquittement")->GetValue());
 
-    digitalOutputs->Set(0, result.PumpsStatus[0]->output);
-    digitalOutputs->Set(1, result.PumpsStatus[1]->output);
-    digitalOutputs->Set(2, result.PumpsStatus[2]->output);
-    digitalOutputs->Set(3, result.PumpsStatus[3]->output);
+    digitalOutputs->Set(0, result.PumpsStatus[0].output);
+    digitalOutputs->Set(1, result.PumpsStatus[1].output);
+    digitalOutputs->Set(2, result.PumpsStatus[2].output);
+    digitalOutputs->Set(3, result.PumpsStatus[3].output);
     // digitalOutputs->Set(4, result.PumpsStatus[0]->faults.fault);
     // digitalOutputs->Set(5, result.PumpsStatus[1]->faults.fault);
     // digitalOutputs->Set(6, result.PumpsStatus[2]->faults.fault);
@@ -374,10 +374,10 @@ void MyApp::Loop()
     *RunningPumps = result.RunningPumps;
     *CapacityState = (uint16_t)result.CapacityState;
 
-    *Rt1 = result.PumpsStatus[0]->runTimeValue;
-    *Rt2 = result.PumpsStatus[1]->runTimeValue;
-    *Rt3 = result.PumpsStatus[2]->runTimeValue;
-    *Rt4 = result.PumpsStatus[3]->runTimeValue;
+    *Rt1 = result.PumpsStatus[0].runTimeValue;
+    *Rt2 = result.PumpsStatus[1].runTimeValue;
+    *Rt3 = result.PumpsStatus[2].runTimeValue;
+    *Rt4 = result.PumpsStatus[3].runTimeValue;
 
     auto fe0 = mmFeedbackErrors->Get("fe0")->Evaluate(false, false, 5000, 6000, false, MadMax::FeedbackErrorOption::Both);
 
@@ -588,7 +588,7 @@ void MyApp::Loop()
 
             for (int i = 0; i < result.TotalPumps; i++)
             {
-                if (result.PumpsStatus[i]->output)
+                if (result.PumpsStatus[i].output)
                     executionEnv->Display()->fillCircleHelper(30 + 20 * i, 20, 5, 15, 0, SH110X_WHITE);
                 else
                     executionEnv->Display()->drawCircleHelper(30 + 20 * i, 20, 5, 15, SH110X_WHITE);
@@ -596,35 +596,35 @@ void MyApp::Loop()
 
             // Display useful information on OLED screen /////////////////////////////////////////////////
             executionEnv->Display()->setCursor(0, 30);
-            sprintf(message, "Rt. pump 1: %d s", result.PumpsStatus[0]->runTimeValue / 1000);
+            sprintf(message, "Rt. pump 1: %d s", result.PumpsStatus[0].runTimeValue / 1000);
             executionEnv->Display()->println(message);
 
             executionEnv->Display()->setCursor(0, 40);
-            sprintf(message, "Rt. pump 2: %d s", result.PumpsStatus[1]->runTimeValue / 1000);
+            sprintf(message, "Rt. pump 2: %d s", result.PumpsStatus[1].runTimeValue / 1000);
             executionEnv->Display()->println(message);
 
             executionEnv->Display()->setCursor(0, 50);
-            sprintf(message, "Rt. pump 3: %d s", result.PumpsStatus[2]->runTimeValue / 1000);
+            sprintf(message, "Rt. pump 3: %d s", result.PumpsStatus[2].runTimeValue / 1000);
             executionEnv->Display()->println(message);
 
             executionEnv->Display()->setCursor(0, 60);
-            sprintf(message, "Rt. pump 4: %d s", result.PumpsStatus[3]->runTimeValue / 1000);
+            sprintf(message, "Rt. pump 4: %d s", result.PumpsStatus[3].runTimeValue / 1000);
             executionEnv->Display()->println(message);
 
             executionEnv->Display()->setCursor(0, 70);
-            sprintf(message, "Start pump 1: %d", result.PumpsStatus[0]->startCountValue);
+            sprintf(message, "Start pump 1: %d", result.PumpsStatus[0].startCountValue);
             executionEnv->Display()->println(message);
 
             executionEnv->Display()->setCursor(0, 80);
-            sprintf(message, "Start pump 2: %d", result.PumpsStatus[1]->startCountValue);
+            sprintf(message, "Start pump 2: %d", result.PumpsStatus[1].startCountValue);
             executionEnv->Display()->println(message);
 
             executionEnv->Display()->setCursor(0, 90);
-            sprintf(message, "Start pump 3: %d", result.PumpsStatus[2]->startCountValue);
+            sprintf(message, "Start pump 3: %d", result.PumpsStatus[2].startCountValue);
             executionEnv->Display()->println(message);
 
             executionEnv->Display()->setCursor(0, 100);
-            sprintf(message, "Start pump 4: %d", result.PumpsStatus[3]->startCountValue);
+            sprintf(message, "Start pump 4: %d", result.PumpsStatus[3].startCountValue);
             executionEnv->Display()->println(message);
         }
         break;

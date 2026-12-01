@@ -49,7 +49,7 @@ namespace MadMax
         uint8_t TotalPumps;
 
         // Structure that allow to get Pump Status
-        std::vector<DigitalEquipmentStatus *> PumpsStatus;
+        std::vector<DigitalEquipmentStatus> PumpsStatus;
     };
 
     class PumpSwap : public IPrimitive, public ISerializable
@@ -80,7 +80,6 @@ namespace MadMax
         // Variables for exposing unique_ptr outside
         // Pre-allocated to avoid heap fragmentation on each Evaluate() call
         std::vector<SetPumpValue *> rawInputs;
-        std::vector<DigitalEquipmentStatus *> rawStatuses;
 
         // temporary vector used to keep tracing of already selected indexes
         std::vector<bool> selectedIndex;
